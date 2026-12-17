@@ -9,7 +9,7 @@
 本组是论文方法论的核心产出方：在严格仅获取真实世界视觉与本体感知的前提下，让通用大模型 Agent 借助**外置动态超图工作区**，在长程耦合任务中攻克“多级拆解指数爆炸、未知阻碍在线细化、运行期新协同发现、执行反馈误判识别与局部修复”五大难题。
 
 **核心管辖范围**：
-- `agent/skill_executors/`：L1 可插拔技能执行器（当前优先基于 IK/运动规划把高层 `SkillCall` 转为 L0 控制序列，未来可无痛替换为 DP / VLA）；
+- `agent/skill_executors/`：**官方可选 L1 参考技能包**（严格通过 L0 控制接口驱动仿真、零特权；当前优先基于 IK/运动规划提供参考实现，既让所有高层基线在统一起跑线上公平比较，也允许其他团队自研 L1 控制器或直连 L0 跑端到端 VLA）；
 - `agent/hypergraph_agent/`：外置动态超图引擎、按需拆解与主动探查、混合剪枝审查器、**执行后交叉验证**与四级物理失败归因、ExpeL/AutoGuide/ACE 条件记忆库；
 - `agent/baselines/`：4 个外部对比基线（`Greedy/HTN`、`Flat ReAct/Reflexion`、`LATS/ToT`、`Static Hypergraph`）及 4 个内部消融开关。
 
@@ -50,8 +50,8 @@
 
 ## 4. 分阶段开发目标（M1–M3）
 
-- **M1（L1 IK 执行器 + `v0.1` 闭环演示）**：
-  - 基于 RoboTwin 2.0 MPLib/CuRobo 接口完成 L1 `skill_executors/`（支持 `pick / place / open / close / press / push / bimanual_sync / inspect`），输出 `LowLevelAction` 并返回弱参考 `ExecutionFeedback`；
+- **M1（官方参考 L1 IK 技能包 + `v0.1` 闭环演示）**：
+  - 基于 RoboTwin 2.0 MPLib/CuRobo 接口完成零特权的 L1 参考 `skill_executors/`（支持 `pick / place / open / close / press / push / bimanual_sync / inspect`），仅通过 `LowLevelAction` 驱动仿真并返回弱参考 `ExecutionFeedback`；
   - 跑通 `Dynamic Hypergraph Agent v0.1`（外置工作区 + 按需拆解 + 执行后交叉验证 + 四级归因局部修复）及 `Flat ReAct` 基线，在 `B-A` MVP 场景完成首轮端到端联调。
 - **M2（混合剪枝 + 条件记忆 + 全量外部基线）**：
   - 补全 LLM Reviewer 语义审查与 ExpeL/AutoGuide/ACE 增量经验记忆（含 Macro-Hyperedge 沉淀）；

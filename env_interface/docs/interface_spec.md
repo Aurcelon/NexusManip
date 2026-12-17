@@ -19,8 +19,8 @@
 
 为同时兼容**端到端 L0 策略（如 VLA）**与**分层 L1+Agent 架构（如动态超图 + IK 技能执行器）**，接口按 L0（环境硬边界）与 L1（Agent 侧可插拔技能层）清晰切分：
 
-- **L0 环境硬接口（`benchmark` 只暴露这一层）**：接收 `LowLevelAction`（关节角/末端增量位姿、夹爪开合、Track A 底盘速度），输出 `RealWorldObservation`；
-- **L1 技能层接口（位于 `agent` 侧，可从 IK 自由替换为 DP/VLA）**：将高层 `SkillCall` 翻译为一系列 `LowLevelAction`，并返回弱参考 `ExecutionFeedback`。
+- **L0 环境硬接口（`benchmark` 唯一强制暴露层）**：接收 `LowLevelAction`（关节角/末端增量位姿、夹爪开合、Track A 底盘速度），输出 `RealWorldObservation`；所有参赛算法（含端到端 VLA）均须且仅能通过 L0 与仿真交互。
+- **L1 技能层参考契约（位于 `agent` 侧，官方提供可选参考技能包，允许自造轮子）**：将高层 `SkillCall` 翻译为一系列 `LowLevelAction`，并返回弱参考 `ExecutionFeedback`。高层规划算法既可直接复用官方零特权 IK 参考包保证公平 PK，也可自行编写更强的 L1 技能控制器或完全跳过 L1 直连 L0。
 
 ```python
 @dataclass

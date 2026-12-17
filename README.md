@@ -1,6 +1,6 @@
-# robo-graph-agent
+# NexusManip
 
-面向**长程、跨环节耦合、开放语义机器人操作**的评测 Benchmark 与 **Dynamic Contract-Aware Hypergraph Agent** 研究仓库。
+面向**长程、跨环节耦合、开放语义机器人操作**的评测 Benchmark 与 **Dynamic Contract-Aware Hypergraph Agent** 研究仓库（GitHub 仓库名暂定 `NexusManip`，本地对应目录 `robo-graph-agent`）。
 
 - **核心工程原则**：**以真实物理世界为准**（纯视觉 RGB / 可选深度图 + 本体感知，物理引擎原生结算碰撞、摩擦、滑移与遮挡，不人为造伪物理规则）。
 - **核心架构特点**：**轮臂全屋赛道（Track A）**与**固定底座双臂赛道（Track B）**分设独立榜单，但上层共享同一套契约接口；环境仿真与 Agent 算法严格解耦。
@@ -11,7 +11,7 @@
 ## 仓库模块总览（5 模块架构）
 
 ```text
-robo-graph-agent/
+NexusManip/ (robo-graph-agent/)
 ├── docs/              # 根级文档：总体立意、模块边界、路线图与核心工程决策
 ├── env_interface/     # 唯一共享接口层：本体能力、真实观测、技能原语、反馈与里程碑曲线契约
 ├── benchmark/         # 仿真底座 + 评测场景层（按 Track A / Track B 组织场景、物理适配与校验器）
