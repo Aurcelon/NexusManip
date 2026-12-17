@@ -10,4 +10,5 @@
 
 ## 设计文档
 
-- 评测协议、双赛道榜单结构、里程碑曲线与指标体系：[`docs/eval_protocol.md`](docs/eval_protocol.md)。
+- 评测协议、双赛道榜单结构、里程碑曲线与指标体系：[`docs/eval_protocol.md`](docs/eval_protocol.md)；
+- **线 2 开发指南（具体场景与评测工具组）**：[`../benchmark/docs/dev_guide_scenarios_and_eval.md`](../benchmark/docs/dev_guide_scenarios_and_eval.md)。

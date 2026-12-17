@@ -1,0 +1,43 @@
+# Python / Virtualenvs / Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Testing & Caching
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Simulation Outputs, Renders, Logs & Checkpoints
+output/
+outputs/
+logs/
+wandb/
+*.mp4
+*.avi
+*.gif
+*.png
+*.jpg
+!docs/**/*.png
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.usd
+*.usda
+*.usdc
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

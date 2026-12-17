@@ -14,3 +14,5 @@
 - 场景共性方法论（物理优先原则、8 类耦合、4 类死胡同、5 类扰动、可解性与反支配校验）：[`docs/scenario_design_guide.md`](docs/scenario_design_guide.md)
 - Track A 轮臂全屋场景设计：[`docs/track_a_mobile_bimanual.md`](docs/track_a_mobile_bimanual.md)
 - Track B 固定双臂台面场景设计：[`docs/track_b_fixed_bimanual.md`](docs/track_b_fixed_bimanual.md)
+- **线 2 开发指南（具体场景与评测工具组）**：[`docs/dev_guide_scenarios_and_eval.md`](docs/dev_guide_scenarios_and_eval.md)
+- **注**：仿真引擎底座与 L0 适配职责归属线 1，详见 [`../env_interface/docs/dev_guide_engine_and_interface.md`](../env_interface/docs/dev_guide_engine_and_interface.md)

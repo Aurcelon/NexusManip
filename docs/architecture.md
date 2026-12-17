@@ -68,7 +68,7 @@ flowchart TD
 
 ---
 
-## 4. 分阶段落地路线与团队待拍板议题
+## 4. 分阶段落地路线与核心工程决策
 
 ### 4.1 分阶段路线
 
@@ -85,10 +85,10 @@ flowchart TD
 3. **L0/L1 技能自由度**：仿真侧冻结 L0 底层控制接口；Agent 侧当前优先实现 **IK/运动规划版 L1 技能执行器**，保留后续替换为 Diffusion Policy / VLA 的完整自由度。
 4. **异步家电时长缩放口径**：**保持机器人动作 1:1 真实物理仿真时间**（不做全局时钟加速，避免操作节奏失真），按比例缩短家电运行周期并在任务指令与面板 UI 中显式告知（例如快洗/快煮模式 90s–180s），使“串行必超时、并发可完成”在逻辑上严格自洽。
 5. **首个端到端 MVP 先行策略**：**Track B（`B-A 紧凑桌面礼盒组装`）** 率先跑通完整闭环（纯视觉 $\rightarrow$ 动态超图 Agent $\rightarrow$ IK 执行 $\rightarrow$ 里程碑曲线）；**Track A（OmniGibson）** 并行完成无头冒烟与最小场景（`H1`）环境搭建。
-6. **组内三条并行线分工**：
-   - **线 1：仿真引擎与底层接口线**（OmniGibson 有头/无头适配、RoboTwin 2.0 适配、`env_interface` L0 控制与视觉观测封装、家电状态机与持续监控）；
-   - **线 2：具体场景与评测工具线**（场景资产与 5 类扰动制作、人类细粒度参考轨迹验真与反支配检查、里程碑计分与 `eval` 分数曲线报告）；
-   - **线 3：Agent 算法本体线**（动态超图工作区、按需拆解与主动探查、混合剪枝与条件记忆、失败归因与执行后交叉验证、IK 技能执行器与对照基线）。
+6. **组内三条并行线分工与开发指南**：
+   - **线 1：仿真引擎与底层接口线**（OmniGibson 有头/无头适配、RoboTwin 2.0 适配、`env_interface` L0 控制与视觉观测封装、家电状态机与持续监控）$\rightarrow$ 详见 [`env_interface/docs/dev_guide_engine_and_interface.md`](../env_interface/docs/dev_guide_engine_and_interface.md)；
+   - **线 2：具体场景与评测工具线**（场景资产与 5 类扰动制作、人类细粒度参考轨迹验真与反支配检查、里程碑计分与 `eval` 分数曲线报告）$\rightarrow$ 详见 [`benchmark/docs/dev_guide_scenarios_and_eval.md`](../benchmark/docs/dev_guide_scenarios_and_eval.md)；
+   - **线 3：Agent 算法本体线**（动态超图工作区、按需拆解与主动探查、混合剪枝与条件记忆、失败归因与执行后交叉验证、IK 技能执行器与对照基线）$\rightarrow$ 详见 [`agent/docs/dev_guide_agent_algorithm.md`](../agent/docs/dev_guide_agent_algorithm.md)。
 
 **仍待第一周实测验证项：**
 
