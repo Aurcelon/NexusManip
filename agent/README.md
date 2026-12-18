@@ -13,4 +13,6 @@
 - `hypergraph_agent/`：外置动态超图工作区、按需粗到细拆解器（含主动探查节点）、混合剪枝审查器、执行后交叉验证与物理失败归因器、条件化经验记忆库；
 - `baselines/`：固定模板规则规划（Greedy / HTN）、扁平 LLM Agent（ReAct / Reflexion）、树搜索 LLM Agent（LATS / ToT）、静态预定义超图规划器（Static Hypergraph）；
 - **详细算法设计**：[`docs/hypergraph_agent_design.md`](docs/hypergraph_agent_design.md)；
-- **线 3 开发指南（Agent 算法本体组）**：[`docs/dev_guide_agent_algorithm.md`](docs/dev_guide_agent_algorithm.md)。
+- **线 3 开发指南（Agent 算法本体组）**：[`docs/dev_guide_agent_algorithm.md`](docs/dev_guide_agent_algorithm.md)；
+- **跨领域文献调研汇编（2023–2026.12）**：[`docs/literature_survey_agent_and_harness.md`](docs/literature_survey_agent_and_harness.md)；
+- **方案思路与架构讨论初稿（团队开放讨论稿）**：[`docs/agent_architecture_discussion_draft.md`](docs/agent_architecture_discussion_draft.md)。
