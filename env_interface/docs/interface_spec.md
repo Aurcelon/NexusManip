@@ -10,7 +10,7 @@
 
 1. **纯视觉主感知**：每个观测步提供机器人机载视角（如头部/腕部相机）及场景标准相机的 **RGB 图像**；支持通过配置开关选择是否开启 **深度图（RGB-D）**。
 2. **本体感知（Proprioception）**：提供真实机器人可获取的自身状态——底盘/关节/末端位姿、左右夹爪开合与持物状态、末端力/力矩传感反馈（用于感知卡死、超重或滑动）。
-3. **外显交互反馈**：对于具备屏幕/指示灯的家电，仅暴露其面板外显状态（如剩余倒计时、运行中/空闲/报错代码）。
+3. **外显交互反馈（无远程推送、无声音模态）**：对于具备屏幕/指示灯的家电，第一版（v1）**严格仅暴露机器人当前视野内可见的面板状态**（如剩余倒计时、运行中/空闲/报错灯），既**不提供全屋特权远程推送**（真实家庭中非联网家电离开厨房就看不见），也**不引入蜂鸣器/声音模态**（避免环境噪音干扰与额外音频模型偏题）；机器人须在启动家电时读出倒计时本地推算，到点主动回访面板确认。
 4. **主动探查获取未知信息**：箱内是否有填充物、洗碗机是否满载、抽屉是否上锁、杯子是否破损/有污渍，均须机器人通过靠近观察、打开或触碰操作（如 `inspect` / `open` / `pick`）后，从新的视觉画面与执行反馈中自行获知。
 
 ---
@@ -19,23 +19,26 @@
 
 为同时兼容**端到端 L0 策略（如 VLA）**与**分层 L1+Agent 架构（如动态超图 + IK 技能执行器）**，接口按 L0（环境硬边界）与 L1（Agent 侧可插拔技能层）清晰切分：
 
-- **L0 环境硬接口（`benchmark` 唯一强制暴露层）**：接收 `LowLevelAction`（关节角/末端增量位姿、夹爪开合、Track A 底盘速度），输出 `RealWorldObservation`；所有参赛算法（含端到端 VLA）均须且仅能通过 L0 与仿真交互。
+- **L0 环境硬接口（`benchmark` 唯一强制暴露层）**：接收 `LowLevelAction`（支持关节角 `joint_pos`、绝对目标末端位姿 `ee_pose`、或 6 维末端增量位姿 `ee_delta`（平移增量 + 轴角旋转向量 Axis-Angle），加夹爪开合及 Track A 底盘速度），输出 `RealWorldObservation`；所有参赛算法（含端到端 VLA、类 `Skydive` 微步控制与人类质检操作台）均须且仅能通过 L0 与仿真交互。
+- **对内仿真锁步、对外异步友好**：仿真评测内部保持固定步长 `dt` 锁步推进（确保实验 100% 可复现）；同时 L1 执行层对外封装为可随时打断（`abort`）与高频回调观测的非阻塞状态机接口，便于后续平滑迁移至真机 ROS 2 异步环境。
 - **L1 技能层参考契约（位于 `agent` 侧，官方提供可选参考技能包，允许自造轮子）**：将高层 `SkillCall` 翻译为一系列 `LowLevelAction`，并返回弱参考 `ExecutionFeedback`。高层规划算法既可直接复用官方零特权 IK 参考包保证公平 PK，也可自行编写更强的 L1 技能控制器或完全跳过 L1 直连 L0。
 
 ```python
 @dataclass
 class EmbodimentProfile:
-    """声明机器人本体几何与 L0 控制能力，区分 Track A 与 Track B"""
+    """声明机器人本体几何、静态标定与 L0 控制能力，区分 Track A 与 Track B"""
     embodiment_id: str                 # 如 "tiago_wheeled_bimanual" | "aloha_fixed_bimanual"
     has_mobile_base: bool              # Track A: True; Track B: False
     num_arms: int                      # 2
     arm_workspaces: dict[str, dict]    # 左右臂各自可达包络与双臂交叉工作区
-    control_modes: list[str]           # 支持的 L0 控制模式，如 ["ee_pose", "joint_pos", "gripper", "base_vel"]
+    camera_calibrations: dict[str, dict]  # 静态标定（类似真机 /tf_static）：各相机内参 K 与相对父连杆固定外参
+    control_modes: list[str]           # 支持的 L0 控制模式，如 ["joint_pos", "ee_pose", "ee_delta", "gripper", "base_vel"]
 
 @dataclass
 class LowLevelAction:
     """L0 原生控制指令（benchmark 唯一消费的控制接口）"""
-    arm_targets: dict[str, Any]        # 左右臂目标末端位姿或关节目标
+    control_mode: str                  # "joint_pos" | "ee_pose" | "ee_delta"（6维 [dx,dy,dz,rx,ry,rz]，后3维为轴角旋转向量）
+    arm_targets: dict[str, Any]        # 左右臂目标（随 control_mode 解释为关节角 / 绝对位姿 / 轴角增量）
     gripper_targets: dict[str, float]  # 左右夹爪开合度
     base_velocity: list[float] | None  # 仅 Track A 使用；Track B 必须为 None
 
@@ -46,7 +49,7 @@ class RealWorldObservation:
     step_count: int                    # 已执行交互步数
     rgb_images: dict[str, Any]         # 视角名 -> RGB 图像（如 head_rgb, left_wrist_rgb, right_wrist_rgb）
     depth_images: dict[str, Any] | None  # 可选深度图；关闭纯视觉模式时为 None
-    proprioception: dict[str, Any]     # 底盘位姿、关节角、末端位姿、夹爪开合宽度、力/触觉读数
+    proprioception: dict[str, Any]     # 实时动态本体（类似 /tf）：底盘位姿、关节角、末端位姿、夹爪开合宽度、力/触觉读数
     visible_appliance_ui: dict[str, dict]  # 仅含当前视野/外显面板可见的开关、缩短后剩余倒计时与报警灯
 
 @dataclass
@@ -57,7 +60,7 @@ class SkillCall:
                                        # bimanual_sync / wait / navigate_to(仅 Track A)
     target_spec: dict[str, Any]        # 视觉定位坐标/掩码或目标局部描述（不依赖特权语义标签）
     arm_assignment: str                # "left" | "right" | "bimanual" | "auto"
-    params: dict[str, Any]             # 放置区、操作方向、配合动作等参数
+    params: dict[str, Any]             # 常用标准槽位：grasp_region, approach_dir, keep_out_bboxes, max_force_n, duration_s 等
 
 @dataclass
 class ExecutionFeedback:
@@ -93,6 +96,6 @@ class ScoreCurvePoint:
 
 ---
 
-## 4. 拓展预留：传感器/设备误报（Future Extension）
+## 4. 拓展预留：传感器/设备误报与跨模态事件（Future Extension）
 
-第一版（v1）默认底层本体传感器读数与家电外显报警灯**忠实反映物理状态**（误判仅来自 L1 技能执行器对动作结果的高层判断偏差）。后续拓展可将**硬件级噪声、传感器漂移或设备故障误报**纳入评测，重点考察 Agent 在相互矛盾的多模态反馈下进行鲁棒交叉验证的能力。
+第一版（v1）默认底层本体传感器读数与家电外显报警灯**忠实反映物理状态**（误判仅来自 L1 技能执行器对动作结果的高层判断偏差），且不接入声音/蜂鸣器或物联网远程推送。后续拓展可将**硬件级噪声、设备故障误报、以及真实环境噪音下的声音/蜂鸣事件模态**纳入评测，重点考察 Agent 在相互矛盾的多模态反馈下进行鲁棒交叉验证的能力。

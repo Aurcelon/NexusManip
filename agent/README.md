@@ -14,5 +14,6 @@
 - `baselines/`：固定模板规则规划（Greedy / HTN）、扁平 LLM Agent（ReAct / Reflexion）、树搜索 LLM Agent（LATS / ToT）、静态预定义超图规划器（Static Hypergraph）；
 - **详细算法设计**：[`docs/hypergraph_agent_design.md`](docs/hypergraph_agent_design.md)；
 - **线 3 开发指南（Agent 算法本体组）**：[`docs/dev_guide_agent_algorithm.md`](docs/dev_guide_agent_algorithm.md)；
-- **跨领域文献调研汇编（2023–2026.12）**：[`docs/literature_survey_agent_and_harness.md`](docs/literature_survey_agent_and_harness.md)；
-- **方案思路与架构讨论初稿（团队开放讨论稿）**：[`docs/agent_architecture_discussion_draft.md`](docs/agent_architecture_discussion_draft.md)。
+- **方案思路与架构讨论初稿（团队导读版，已融合 12-18 审核修补）**：[`docs/agent_architecture_discussion_draft.md`](docs/agent_architecture_discussion_draft.md)；
+- **跨领域文献调研汇编（2023–2026.12，含高相似度查重与撞车边界）**：[`docs/literature_survey_agent_and_harness.md`](docs/literature_survey_agent_and_harness.md)；
+- **高相似工作专题剖析（`HyperAgent` 深度对比）**：[`docs/deep_dive_hyperagent_comparison.md`](docs/deep_dive_hyperagent_comparison.md)。
